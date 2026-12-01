@@ -1,3 +1,4 @@
+import { CourseRating } from "~/components/course-rating";
 import { Link, useFetcher, redirect } from "react-router";
 import { useEffect } from "react";
 import { toast } from "sonner";
@@ -71,7 +72,13 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   }
 
   return {
-    course: { id: course.id, title: course.title, slug: course.slug },
+    course: {
+      id: course.id,
+      title: course.title,
+      slug: course.slug,
+      averageRating: course.averageRating,
+      ratingCount: course.ratingCount,
+    },
     code,
     alreadyRedeemed,
     alreadyEnrolled,
@@ -143,6 +150,7 @@ export default function Redeem({
           </div>
 
           <h2 className="mb-2 text-xl font-semibold">{course.title}</h2>
+          <CourseRating {...course} />
           <p className="mb-6 text-sm text-muted-foreground">
             Coupon code:{" "}
             <code className="rounded bg-muted px-2 py-0.5">{code}</code>

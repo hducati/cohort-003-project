@@ -1,3 +1,4 @@
+import { CourseRating } from "~/components/course-rating";
 import { useState } from "react";
 import { Link } from "react-router";
 import type { Route } from "./+types/team";
@@ -13,6 +14,8 @@ import { data, isRouteErrorResponse } from "react-router";
 
 interface CourseStats {
   courseId: number;
+  averageRating: number | null;
+  ratingCount: number;
   courseTitle: string;
   courseSlug: string;
   totalSeats: number;
@@ -23,6 +26,8 @@ interface CouponRow {
   id: number;
   code: string;
   courseId: number;
+  averageRating: number | null;
+  ratingCount: number;
   courseTitle: string;
   redeemedByEmail: string | null;
   createdAt: string;
@@ -57,6 +62,8 @@ export async function loader({ request }: Route.LoaderArgs) {
     number,
     {
       courseId: number;
+      averageRating: number | null;
+      ratingCount: number;
       courseTitle: string;
       courseSlug: string;
       total: number;
@@ -69,6 +76,8 @@ export async function loader({ request }: Route.LoaderArgs) {
       const course = getCourseById(coupon.courseId);
       courseMap.set(coupon.courseId, {
         courseId: coupon.courseId,
+        averageRating: course?.averageRating ?? null,
+        ratingCount: course?.ratingCount ?? 0,
         courseTitle: course?.title ?? "Unknown Course",
         courseSlug: course?.slug ?? "",
         total: 0,
@@ -85,6 +94,8 @@ export async function loader({ request }: Route.LoaderArgs) {
   const courseStats: CourseStats[] = Array.from(courseMap.values()).map(
     (e) => ({
       courseId: e.courseId,
+      averageRating: e.averageRating,
+      ratingCount: e.ratingCount,
       courseTitle: e.courseTitle,
       courseSlug: e.courseSlug,
       totalSeats: e.total,
@@ -104,6 +115,8 @@ export async function loader({ request }: Route.LoaderArgs) {
       id: coupon.id,
       code: coupon.code,
       courseId: coupon.courseId,
+      averageRating: course?.averageRating ?? null,
+      ratingCount: course?.ratingCount ?? 0,
       courseTitle: course?.title ?? "Unknown Course",
       redeemedByEmail,
       createdAt: coupon.createdAt,
@@ -181,6 +194,7 @@ export default function Team({ loaderData }: Route.ComponentProps) {
                   <BookOpen className="size-4 text-muted-foreground" />
                   <h3 className="font-semibold truncate">{stat.courseTitle}</h3>
                 </div>
+                <CourseRating {...stat} />
               </CardHeader>
               <CardContent>
                 <div className="flex items-center justify-between">
@@ -255,6 +269,9 @@ export default function Team({ loaderData }: Route.ComponentProps) {
                     </td>
                     <td className="px-4 py-3 text-muted-foreground">
                       {coupon.courseTitle}
+                      <div>
+                        <CourseRating {...coupon} />
+                      </div>
                     </td>
                     <td className="px-4 py-3">
                       {coupon.redeemedByEmail ? (

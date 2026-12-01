@@ -1,3 +1,4 @@
+import { CourseRating } from "~/components/course-rating";
 import { useState, useEffect } from "react";
 import { Link, useFetcher, useBlocker } from "react-router";
 import { toast } from "sonner";
@@ -244,6 +245,7 @@ export default function InstructorLessonEditor({
         <span className="mx-2">/</span>
         <span className="text-foreground">{lesson.title}</span>
       </nav>
+      <div className="mb-4"><CourseRating {...course} /></div>
 
       <Link
         to={`/instructor/${course.id}`}

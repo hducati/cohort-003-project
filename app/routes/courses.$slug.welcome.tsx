@@ -1,6 +1,10 @@
+import { CourseRating } from "~/components/course-rating";
 import { Link, redirect } from "react-router";
 import type { Route } from "./+types/courses.$slug.welcome";
-import { getCourseBySlug, getCourseWithDetails } from "~/services/courseService";
+import {
+  getCourseBySlug,
+  getCourseWithDetails,
+} from "~/services/courseService";
 import { isUserEnrolled } from "~/services/enrollmentService";
 import { getCurrentUserId } from "~/lib/session";
 import { Button } from "~/components/ui/button";
@@ -65,6 +69,7 @@ export default function Welcome({ loaderData }: Route.ComponentProps) {
           <h1 className="mb-2 text-3xl font-bold">
             Welcome to {course.title}!
           </h1>
+          <CourseRating {...course} />
           <p className="mb-8 text-lg text-muted-foreground">
             You&apos;re officially enrolled. Here&apos;s how to get started.
           </p>
@@ -77,11 +82,7 @@ export default function Welcome({ loaderData }: Route.ComponentProps) {
                 rel="noopener noreferrer"
                 className="block"
               >
-                <Button
-                  variant="outline"
-                  size="lg"
-                  className="w-full max-w-sm"
-                >
+                <Button variant="outline" size="lg" className="w-full max-w-sm">
                   <MessageCircle className="mr-2 size-5" />
                   Join the Discord Community
                 </Button>

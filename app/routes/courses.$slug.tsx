@@ -1,3 +1,11 @@
+import { CourseRating } from "~/components/course-rating";
+import { CourseRatingForm } from "~/components/course-rating-form";
+import {
+  canRateCourse,
+  getUserCourseRating,
+  ratingInputSchema,
+  saveCourseRating,
+} from "~/services/ratingService";
 import { useEffect } from "react";
 import { Link, useSearchParams } from "react-router";
 import { toast } from "sonner";
@@ -103,6 +111,11 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const tierInfo = getCountryTierInfo(country);
 
   return {
+    canRate: currentUserId !== null && canRateCourse(currentUserId, course.id),
+    currentRating:
+      currentUserId === null
+        ? null
+        : getUserCourseRating(currentUserId, course.id),
     course: courseWithDetails,
     salesCopyHtml,
     lessonCount,
@@ -116,7 +129,41 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   };
 }
 
-// No action — enrollment is handled via the purchase confirmation page
+export async function action({ request, params }: Route.ActionArgs) {
+  const userId = await getCurrentUserId(request);
+  if (userId === null)
+    return data(
+      { error: "Sign in to rate this course.", success: false },
+      { status: 401 }
+    );
+  const course = getCourseBySlug(params.slug);
+  if (!course)
+    return data(
+      { error: "Course not found.", success: false },
+      { status: 404 }
+    );
+  const form = await request.formData();
+  const parsed = ratingInputSchema.safeParse({ stars: form.get("stars") });
+  if (!parsed.success)
+    return data(
+      { error: "Choose a whole number of stars from 1 to 5.", success: false },
+      { status: 400 }
+    );
+  const result = saveCourseRating({
+    userId,
+    courseId: course.id,
+    stars: parsed.data.stars,
+  });
+  if (result.kind === "forbidden")
+    return data(
+      {
+        error: "Only students who have completed this course can rate it.",
+        success: false,
+      },
+      { status: 403 }
+    );
+  return { success: true, error: null };
+}
 
 export function HydrateFallback() {
   return (
@@ -298,6 +345,9 @@ export default function CourseDetail({ loaderData }: Route.ComponentProps) {
             </Link>
           )}
         </div>
+        <div className="mb-3">
+          <CourseRating {...course} />
+        </div>
         <p className="mb-4 text-lg text-muted-foreground">
           {course.description}
         </p>
@@ -361,6 +411,16 @@ export default function CourseDetail({ loaderData }: Route.ComponentProps) {
 
         {/* Right column: progress/enrollment card */}
         <div className="space-y-6">
+          {loaderData.canRate ? (
+            <CourseRatingForm
+              key={`${currentUserId}-${course.id}`}
+              currentRating={loaderData.currentRating}
+            />
+          ) : enrolled && !isInstructor ? (
+            <p className="text-sm text-muted-foreground">
+              Complete this course to leave a star rating.
+            </p>
+          ) : null}
           <Card className="sticky top-6">
             <CardHeader>
               <h2 className="text-lg font-semibold">

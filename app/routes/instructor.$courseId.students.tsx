@@ -1,3 +1,4 @@
+import { CourseRating } from "~/components/course-rating";
 import { Link } from "react-router";
 import type { Route } from "./+types/instructor.$courseId.students";
 import { getCourseById } from "~/services/courseService";
@@ -183,6 +184,7 @@ export default function InstructorStudentRoster({
         <span className="mx-2">/</span>
         <span className="text-foreground">Students</span>
       </nav>
+      <div className="mb-4"><CourseRating {...course} /></div>
 
       <Link
         to={`/instructor/${course.id}`}

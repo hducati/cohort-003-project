@@ -35,6 +35,8 @@ export async function loader({ request }: Route.LoaderArgs) {
           false
         );
         return {
+          averageRating: course.averageRating,
+          ratingCount: course.ratingCount,
           courseId: course.courseId,
           title: course.courseTitle,
           slug: course.courseSlug,

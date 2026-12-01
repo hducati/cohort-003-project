@@ -1,3 +1,4 @@
+import { CourseRating } from "~/components/course-rating";
 import { Link } from "react-router";
 import type { Route } from "./+types/courses.$slug.$moduleId";
 import {
@@ -100,6 +101,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
   return {
     course: {
+      averageRating: courseWithDetails.averageRating,
+      ratingCount: courseWithDetails.ratingCount,
       id: courseWithDetails.id,
       title: courseWithDetails.title,
       slug: courseWithDetails.slug,
@@ -171,6 +174,9 @@ export default function ModuleDetail({ loaderData }: Route.ComponentProps) {
         <span className="mx-2">/</span>
         <span className="text-foreground">{mod.title}</span>
       </nav>
+      <div className="mb-4">
+        <CourseRating {...course} />
+      </div>
 
       {/* Module title and stats */}
       <h1 className="mb-2 text-3xl font-bold">{mod.title}</h1>
