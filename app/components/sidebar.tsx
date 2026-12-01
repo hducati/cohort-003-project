@@ -1,3 +1,4 @@
+import { CourseRating } from "~/components/course-rating";
 import { NavLink, Form } from "react-router";
 import { useState, useEffect } from "react";
 import { cn } from "~/lib/utils";
@@ -25,6 +26,8 @@ interface CurrentUser {
 }
 
 interface RecentCourse {
+  averageRating: number | null;
+  ratingCount: number;
   courseId: number;
   title: string;
   slug: string;
@@ -181,6 +184,7 @@ export function Sidebar({
                 <div className="truncate text-sm font-medium">
                   {course.title}
                 </div>
+                <CourseRating {...course} />
                 <div className="mt-1 flex items-center gap-2">
                   <div className="h-1.5 flex-1 rounded-full bg-sidebar-accent">
                     <div

@@ -1,3 +1,4 @@
+import { ratingFields } from "./ratingFields";
 import { eq, and, sql } from "drizzle-orm";
 import { db } from "~/db";
 import {
@@ -128,6 +129,7 @@ export function getUserEnrolledCourses(userId: number) {
       courseId: enrollments.courseId,
       enrolledAt: enrollments.enrolledAt,
       completedAt: enrollments.completedAt,
+      ...ratingFields,
       courseTitle: courses.title,
       courseSlug: courses.slug,
       courseDescription: courses.description,

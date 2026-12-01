@@ -1,3 +1,4 @@
+import { CourseRating } from "~/components/course-rating";
 import { useState } from "react";
 import { Link, useFetcher, useNavigate } from "react-router";
 import { toast } from "sonner";
@@ -943,6 +944,7 @@ export default function QuizBuilderWizard({
           {isEditing ? "Edit Quiz" : "Create Quiz"}
         </span>
       </nav>
+      <div className="mb-4"><CourseRating {...course} /></div>
 
       <Link
         to={`/instructor/${course.id}/lessons/${lesson.id}`}

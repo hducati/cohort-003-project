@@ -1,13 +1,28 @@
+import { CourseRating } from "~/components/course-rating";
 import { Link } from "react-router";
 import type { Route } from "./+types/instructor";
-import { getCoursesByInstructor, getLessonCountForCourse } from "~/services/courseService";
+import {
+  getCoursesByInstructor,
+  getLessonCountForCourse,
+} from "~/services/courseService";
 import { getEnrollmentCountForCourse } from "~/services/enrollmentService";
 import { getCurrentUserId } from "~/lib/session";
 import { getUserById } from "~/services/userService";
-import { Card, CardContent, CardFooter, CardHeader } from "~/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+} from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
 import { Skeleton } from "~/components/ui/skeleton";
-import { AlertTriangle, BookOpen, GraduationCap, Plus, Users } from "lucide-react";
+import {
+  AlertTriangle,
+  BookOpen,
+  GraduationCap,
+  Plus,
+  Users,
+} from "lucide-react";
 import { CourseImage } from "~/components/course-image";
 import { data, isRouteErrorResponse } from "react-router";
 import { CourseStatus, UserRole } from "~/db/schema";
@@ -43,6 +58,8 @@ export async function loader({ request }: Route.LoaderArgs) {
     const enrollmentCount = getEnrollmentCountForCourse(course.id);
 
     return {
+      averageRating: course.averageRating,
+      ratingCount: course.ratingCount,
       id: course.id,
       title: course.title,
       slug: course.slug,
@@ -166,8 +183,14 @@ export default function InstructorDashboard({
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {courses.map((course) => (
-            <Card key={course.id} className="flex flex-col overflow-hidden pt-0">
-              <Link to={`/courses/${course.slug}`} className="aspect-video overflow-hidden">
+            <Card
+              key={course.id}
+              className="flex flex-col overflow-hidden pt-0"
+            >
+              <Link
+                to={`/courses/${course.slug}`}
+                className="aspect-video overflow-hidden"
+              >
                 <CourseImage
                   src={course.coverImageUrl}
                   alt={course.title}
@@ -184,6 +207,7 @@ export default function InstructorDashboard({
                   </Link>
                   {statusBadge(course.status)}
                 </div>
+                <CourseRating {...course} />
                 <p className="line-clamp-2 text-sm text-muted-foreground">
                   {course.description}
                 </p>
@@ -229,10 +253,16 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   if (isRouteErrorResponse(error)) {
     if (error.status === 401) {
       title = "Sign in required";
-      message = typeof error.data === "string" ? error.data : "Please select a user from the DevUI panel.";
+      message =
+        typeof error.data === "string"
+          ? error.data
+          : "Please select a user from the DevUI panel.";
     } else if (error.status === 403) {
       title = "Access denied";
-      message = typeof error.data === "string" ? error.data : "You don't have permission to access this page.";
+      message =
+        typeof error.data === "string"
+          ? error.data
+          : "You don't have permission to access this page.";
     } else {
       title = `Error ${error.status}`;
       message = typeof error.data === "string" ? error.data : error.statusText;

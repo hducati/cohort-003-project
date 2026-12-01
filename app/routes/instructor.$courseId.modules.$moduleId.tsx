@@ -1,3 +1,4 @@
+import { CourseRating } from "~/components/course-rating";
 import { Link } from "react-router";
 import type { Route } from "./+types/instructor.$courseId.modules.$moduleId";
 import { getCourseById, getCourseWithDetails } from "~/services/courseService";
@@ -92,6 +93,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
   return {
     course: {
+      averageRating: courseWithDetails.averageRating,
+      ratingCount: courseWithDetails.ratingCount,
       id: courseWithDetails.id,
       title: courseWithDetails.title,
       slug: courseWithDetails.slug,
@@ -153,6 +156,9 @@ export default function InstructorModulePreview({
           <span>/</span>
           <span className="text-foreground">{mod.title}</span>
         </nav>
+        <div className="mb-4">
+          <CourseRating {...course} />
+        </div>
         <Link to={`/courses/${course.slug}/${mod.id}`}>
           <Button variant="outline" size="sm">
             <ExternalLink className="mr-1 size-3.5" />

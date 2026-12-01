@@ -1,3 +1,4 @@
+import { ratingFields } from "./ratingFields";
 import { eq, and, or, sql, desc } from "drizzle-orm";
 import { db } from "~/db";
 import {
@@ -266,6 +267,7 @@ export function getRecentlyProgressedCourses(
   return db
     .select({
       courseId: courses.id,
+      ...ratingFields,
       courseTitle: courses.title,
       courseSlug: courses.slug,
       coverImageUrl: courses.coverImageUrl,
