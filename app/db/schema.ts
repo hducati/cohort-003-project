@@ -321,3 +321,12 @@ export const courseComments = sqliteTable(
     ),
   ]
 );
+
+export const lessonBookmarks = sqliteTable(
+  "lesson_bookmarks",
+  {
+    userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    lessonId: integer("lesson_id").notNull().references(() => lessons.id, { onDelete: "cascade" }),
+  },
+  (table) => [uniqueIndex("lesson_bookmarks_user_lesson_unique").on(table.userId, table.lessonId)]
+);
