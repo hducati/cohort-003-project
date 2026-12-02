@@ -6,6 +6,8 @@ import {
   real,
   check,
   uniqueIndex,
+  index,
+  type AnySQLiteColumn,
 } from "drizzle-orm/sqlite-core";
 
 export enum UserRole {
@@ -282,6 +284,40 @@ export const courseRatings = sqliteTable(
     check(
       "course_ratings_stars_check",
       sql`typeof(${table.stars}) = 'integer' and ${table.stars} between 1 and 5`
+    ),
+  ]
+);
+
+export const courseComments = sqliteTable(
+  "course_comments",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    courseId: integer("course_id")
+      .notNull()
+      .references(() => courses.id, { onDelete: "cascade" }),
+    authorId: integer("author_id")
+      .notNull()
+      .references(() => users.id),
+    parentId: integer("parent_id").references(
+      (): AnySQLiteColumn => courseComments.id,
+      { onDelete: "cascade" }
+    ),
+    body: text("body"),
+    removal: text("removal", { enum: ["author", "moderator"] }),
+    createdAt: text("created_at")
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    editedAt: text("edited_at"),
+  },
+  (table) => [
+    index("course_comments_course_parent_id").on(
+      table.courseId,
+      table.parentId,
+      table.id
+    ),
+    check(
+      "course_comments_content",
+      sql`(${table.removal} is null and ${table.body} is not null and length(trim(${table.body})) between 1 and 2000) or (${table.removal} is not null and ${table.removal} in ('author', 'moderator') and ${table.body} is null)`
     ),
   ]
 );
