@@ -1,3 +1,7 @@
+import {
+  getBookmarkedLessonIds,
+  setLessonBookmark,
+} from "~/services/bookmarkService";
 import { CourseRating } from "~/components/course-rating";
 import { useState, useEffect, useCallback } from "react";
 import { Link, useFetcher, useNavigate } from "react-router";
@@ -31,6 +35,7 @@ import { LessonProgressStatus } from "~/db/schema";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
 import {
+  Bookmark,
   AlertTriangle,
   CheckCircle2,
   ChevronDown,
@@ -280,6 +285,10 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     bestAttempt,
     lastWatchPosition,
     watchProgress,
+    bookmarkedLessonIds:
+      currentUserId && enrolled
+        ? getBookmarkedLessonIds({ userId: currentUserId, courseId: course.id })
+        : [],
     lessonProgressMap,
     pppBlocked,
     pppBlockedCountry,
@@ -302,6 +311,21 @@ export async function action({ params, request }: Route.ActionArgs) {
 
   const formData = await request.formData();
   const intent = formData.get("intent");
+
+  if (intent === "add-bookmark" || intent === "remove-bookmark") {
+    const saved = setLessonBookmark({
+      userId: currentUserId,
+      courseId: course.id,
+      lessonId,
+      bookmarked: intent === "add-bookmark",
+    });
+    if (!saved)
+      return data(
+        { bookmarkError: "You must be enrolled in this lesson’s course." },
+        { status: 403 }
+      );
+    return { bookmarkSaved: true };
+  }
 
   if (intent === "mark-complete") {
     markLessonComplete(currentUserId, lessonId);
@@ -389,6 +413,8 @@ export default function LessonViewer({ loaderData }: Route.ComponentProps) {
   const [autoplay, toggleAutoplay] = useAutoplay();
   const fetcher = useFetcher({ key: `mark-complete-${lesson.id}` });
   const quizFetcher = useFetcher({ key: `quiz-${lesson.id}` });
+  const bookmarkFetcher = useFetcher<typeof action>();
+  const isBookmarked = loaderData.bookmarkedLessonIds.includes(lesson.id);
   const navigate = useNavigate();
 
   const isMarking =
@@ -457,6 +483,7 @@ export default function LessonViewer({ loaderData }: Route.ComponentProps) {
         currentLessonId={lesson.id}
         lessonProgressMap={lessonProgressMap}
         enrolled={enrolled}
+        bookmarkedLessonIds={loaderData.bookmarkedLessonIds}
       />
 
       <div className="flex-1 p-6 lg:p-8">
@@ -489,6 +516,37 @@ export default function LessonViewer({ loaderData }: Route.ComponentProps) {
         <div className="mx-auto max-w-4xl">
           {/* Lesson Title */}
           <h1 className="mb-2 text-3xl font-bold">{lesson.title}</h1>
+          {enrolled && currentUserId && (
+            <bookmarkFetcher.Form method="post" className="mb-4">
+              <input
+                type="hidden"
+                name="intent"
+                value={isBookmarked ? "remove-bookmark" : "add-bookmark"}
+              />
+              <Button
+                type="submit"
+                variant="outline"
+                size="sm"
+                aria-pressed={isBookmarked}
+                disabled={bookmarkFetcher.state !== "idle"}
+              >
+                <Bookmark
+                  aria-hidden="true"
+                  className={cn("mr-2 size-4", isBookmarked && "fill-current")}
+                />
+                {isBookmarked ? "Remove bookmark" : "Bookmark lesson"}
+              </Button>
+              <span className="ml-2 text-xs text-muted-foreground">
+                Private to you
+              </span>
+              {bookmarkFetcher.data &&
+                "bookmarkError" in bookmarkFetcher.data && (
+                  <p role="alert" className="mt-2 text-sm text-destructive">
+                    {bookmarkFetcher.data.bookmarkError}
+                  </p>
+                )}
+            </bookmarkFetcher.Form>
+          )}
           <div className="mb-6 flex items-center gap-3">
             {lesson.durationMinutes && (
               <div className="flex items-center gap-1 text-sm text-muted-foreground">
@@ -655,6 +713,7 @@ function CurriculumSidebar({
   course,
   curriculum,
   currentLessonId,
+  bookmarkedLessonIds,
   lessonProgressMap,
   enrolled,
 }: {
@@ -664,6 +723,7 @@ function CurriculumSidebar({
     title: string;
     lessons: Array<{ id: number; title: string }>;
   }>;
+  bookmarkedLessonIds: number[];
   currentLessonId: number;
   lessonProgressMap: Record<number, string>;
   enrolled: boolean;
@@ -756,6 +816,12 @@ function CurriculumSidebar({
                               <Circle className="size-3.5 shrink-0" />
                             )}
                             <span className="truncate">{l.title}</span>
+                            {bookmarkedLessonIds.includes(l.id) && (
+                              <Bookmark
+                                className="size-3.5 shrink-0 fill-current"
+                                aria-label="Bookmarked"
+                              />
+                            )}
                           </Link>
                         </li>
                       );
