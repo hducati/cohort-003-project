@@ -1,3 +1,5 @@
+import { CourseComments } from "~/components/course-comments";
+import { getDiscussionAccess } from "~/services/commentService";
 import { CourseRating } from "~/components/course-rating";
 import { CourseRatingForm } from "~/components/course-rating-form";
 import {
@@ -111,6 +113,10 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const tierInfo = getCountryTierInfo(country);
 
   return {
+    discussionAccess: getDiscussionAccess({
+      courseId: course.id,
+      userId: currentUserId,
+    }),
     canRate: currentUserId !== null && canRateCourse(currentUserId, course.id),
     currentRating:
       currentUserId === null
@@ -407,6 +413,12 @@ export default function CourseDetail({ loaderData }: Route.ComponentProps) {
               lessonProgressMap={lessonProgressMap}
             />
           </div>
+          <CourseComments
+            key={`${course.id}-${currentUserId}-${loaderData.discussionAccess.canRead}`}
+            slug={course.slug}
+            userId={currentUserId}
+            access={loaderData.discussionAccess}
+          />
         </div>
 
         {/* Right column: progress/enrollment card */}
